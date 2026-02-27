@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AuraSix Experience - Logística & Produção</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#0f0f1f;
+    color:#ffffff;
+    margin:0;
+    padding:20px;
+}
+
+h1{
+    text-align:center;
+    color:#8a7dff;
+}
+
+.container{
+    display:flex;
+    gap:30px;
+}
+
+.clientes{
+    width:30%;
+    background:#1c1c35;
+    padding:20px;
+    border-radius:10px;
+}
+
+.clientes button{
+    width:100%;
+    margin:8px 0;
+    padding:10px;
+    background:#2d2d5a;
+    border:none;
+    color:white;
+    cursor:pointer;
+    border-radius:6px;
+}
+
+.clientes button:hover{
+    background:#3f3fa6;
+}
+
+.detalhes{
+    width:70%;
+    background:#1c1c35;
+    padding:20px;
+    border-radius:10px;
+}
+
+.item{
+    display:flex;
+    justify-content:space-between;
+    margin:6px 0;
+}
+
+.riscado{
+    text-decoration:line-through;
+    opacity:0.6;
+}
+
+.total{
+    margin-top:20px;
+    font-size:20px;
+    color:#00ffcc;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Logística & Produção - Guilherme</h1>
+
+<div class="container">
+
+<div class="clientes">
+<h3>Clientes</h3>
+
+<button onclick="mostrarCliente('cliente1')">Ana Beatriz Monteiro</button>
+<button onclick="mostrarCliente('cliente2')">Lucas Henrique Duarte</button>
+<button onclick="mostrarCliente('cliente3')">Mariana Alves Cardoso</button>
+<button onclick="mostrarCliente('cliente4')">Pedro Augusto Nascimento</button>
+<button onclick="mostrarCliente('cliente5')">Isabela Cristina Moraes</button>
+
+</div>
+
+<div class="detalhes" id="detalhes">
+<h3>Selecione um cliente</h3>
+</div>
+
+</div>
+
+<script>
+
+const clientes = {
+
+cliente1:{
+tipo:"Festa de Aniversário",
+data:"15/04/2026",
+itens:[
+["Bolo de aniversário",152.75],
+["Bebidas",85.30],
+["Decoração básica",182.99],
+["Lembrancinhas",61.75]
+]
+},
+
+cliente2:{
+tipo:"Confraternização",
+data:"02/05/2026",
+itens:[
+["Pizzas variadas",102.40],
+["Drinks",148.60],
+["Mesas e cadeiras",201.50]
+]
+},
+
+cliente3:{
+tipo:"Baladinha",
+data:"21/06/2026",
+itens:[
+["Drinks variados",179.99],
+["DJ ou playlist animada",499.75],
+["Espaço para dança",201.20]
+]
+},
+
+cliente4:{
+tipo:"Comemoração Especial",
+data:"10/07/2026",
+itens:[
+["Doces e sobremesas",92.25],
+["Fotógrafo",399.99],
+["Flores na decoração",79.50]
+]
+},
+
+cliente5:{
+tipo:"Festas em Datas Especiais",
+data:"19/12/2026",
+itens:[
+["Tema da data",151.50],
+["Doces e bolo temático",198.30],
+["Decoração temática",298.40],
+["Brindes ou lembrancinhas",99.95]
+]
+}
+
+};
+
+function mostrarCliente(id){
+
+let cliente = clientes[id];
+let html = `<h2>${cliente.tipo}</h2>
+<p><strong>Data de visita e degustação:</strong> ${cliente.data}</p>`;
+
+let total = 0;
+
+cliente.itens.forEach((item,index)=>{
+total += item[1];
+
+html += `
+<div class="item">
+<span id="${id}-${index}">${item[0]} - R$ ${item[1].toFixed(2)}</span>
+<input type="checkbox" onclick="riscar('${id}-${index}')">
+</div>`;
+});
+
+html += `<div class="total">Total: R$ ${total.toFixed(2)}</div>`;
+
+document.getElementById("detalhes").innerHTML = html;
+}
+
+function riscar(id){
+let elemento = document.getElementById(id);
+elemento.classList.toggle("riscado");
+}
+
+</script>
+
+</body>
+</html>
