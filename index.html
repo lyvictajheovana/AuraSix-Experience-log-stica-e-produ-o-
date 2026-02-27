@@ -29,17 +29,20 @@ h1{
     background:#1c1c35;
     padding:20px;
     border-radius:10px;
+    max-height:85vh;
+    overflow-y:auto;
 }
 
 .clientes button{
     width:100%;
-    margin:8px 0;
+    margin:6px 0;
     padding:10px;
     background:#2d2d5a;
     border:none;
     color:white;
     cursor:pointer;
     border-radius:6px;
+    font-size:14px;
 }
 
 .clientes button:hover{
@@ -51,6 +54,8 @@ h1{
     background:#1c1c35;
     padding:20px;
     border-radius:10px;
+    max-height:85vh;
+    overflow-y:auto;
 }
 
 .item{
@@ -65,9 +70,34 @@ h1{
 }
 
 .total{
-    margin-top:20px;
-    font-size:20px;
+    margin-top:15px;
+    font-size:18px;
     color:#00ffcc;
+}
+
+.progresso-container{
+    margin-top:20px;
+}
+
+.barra{
+    width:100%;
+    height:20px;
+    background:#2d2d5a;
+    border-radius:10px;
+    overflow:hidden;
+}
+
+.barra-interna{
+    height:100%;
+    width:0%;
+    background:#00ffcc;
+    transition:0.3s;
+}
+
+.status{
+    margin-top:8px;
+    font-weight:bold;
+    color:#8a7dff;
 }
 </style>
 </head>
@@ -81,11 +111,21 @@ h1{
 <div class="clientes">
 <h3>Clientes</h3>
 
-<button onclick="mostrarCliente('cliente1')">Ana Beatriz Monteiro</button>
-<button onclick="mostrarCliente('cliente2')">Lucas Henrique Duarte</button>
-<button onclick="mostrarCliente('cliente3')">Mariana Alves Cardoso</button>
-<button onclick="mostrarCliente('cliente4')">Pedro Augusto Nascimento</button>
-<button onclick="mostrarCliente('cliente5')">Isabela Cristina Moraes</button>
+<button onclick="mostrarCliente('c1')">Ana Clara Ribeiro</button>
+<button onclick="mostrarCliente('c2')">Lucas Gabriel Martins</button>
+<button onclick="mostrarCliente('c3')">Mariana Souza Almeida</button>
+<button onclick="mostrarCliente('c4')">Pedro Henrique Lima</button>
+<button onclick="mostrarCliente('c5')">Isabela Fernandes Rocha</button>
+<button onclick="mostrarCliente('c6')">Rafael Oliveira Costa</button>
+<button onclick="mostrarCliente('c7')">Juliana Carvalho Mendes</button>
+<button onclick="mostrarCliente('c8')">Thiago Barros Nogueira</button>
+<button onclick="mostrarCliente('c9')">Camila Duarte Freitas</button>
+<button onclick="mostrarCliente('c10')">Gabriel Santos Vieira</button>
+<button onclick="mostrarCliente('c11')">Beatriz Monteiro Alves</button>
+<button onclick="mostrarCliente('c12')">Vinicius Rodrigues Melo</button>
+<button onclick="mostrarCliente('c13')">Larissa Gomes Batista</button>
+<button onclick="mostrarCliente('c14')">Eduardo Pereira Castro</button>
+<button onclick="mostrarCliente('c15')">Natalia Cardoso Pinto</button>
 
 </div>
 
@@ -97,69 +137,21 @@ h1{
 
 <script>
 
-const clientes = {
-
-cliente1:{
-tipo:"Festa de Aniversário",
-data:"15/04/2026",
-itens:[
-["Bolo de aniversário",152.75],
-["Bebidas",85.30],
-["Decoração básica",182.99],
-["Lembrancinhas",61.75]
-]
-},
-
-cliente2:{
-tipo:"Confraternização",
-data:"02/05/2026",
-itens:[
-["Pizzas variadas",102.40],
-["Drinks",148.60],
-["Mesas e cadeiras",201.50]
-]
-},
-
-cliente3:{
-tipo:"Baladinha",
-data:"21/06/2026",
-itens:[
-["Drinks variados",179.99],
-["DJ ou playlist animada",499.75],
-["Espaço para dança",201.20]
-]
-},
-
-cliente4:{
-tipo:"Comemoração Especial",
-data:"10/07/2026",
-itens:[
-["Doces e sobremesas",92.25],
-["Fotógrafo",399.99],
-["Flores na decoração",79.50]
-]
-},
-
-cliente5:{
-tipo:"Festas em Datas Especiais",
-data:"19/12/2026",
-itens:[
-["Tema da data",151.50],
-["Doces e bolo temático",198.30],
-["Decoração temática",298.40],
-["Brindes ou lembrancinhas",99.95]
-]
-}
-
-};
+let clienteAtual = null;
+let totalItens = 0;
+let itensConcluidos = 0;
 
 function mostrarCliente(id){
+
+clienteAtual = id;
+itensConcluidos = 0;
 
 let cliente = clientes[id];
 let html = `<h2>${cliente.tipo}</h2>
 <p><strong>Data de visita e degustação:</strong> ${cliente.data}</p>`;
 
 let total = 0;
+totalItens = cliente.itens.length;
 
 cliente.itens.forEach((item,index)=>{
 total += item[1];
@@ -167,19 +159,125 @@ total += item[1];
 html += `
 <div class="item">
 <span id="${id}-${index}">${item[0]} - R$ ${item[1].toFixed(2)}</span>
-<input type="checkbox" onclick="riscar('${id}-${index}')">
+<input type="checkbox" onchange="atualizarProgresso(this,'${id}-${index}')">
 </div>`;
 });
 
-html += `<div class="total">Total: R$ ${total.toFixed(2)}</div>`;
+html += `<div class="total">Total: R$ ${total.toFixed(2)}</div>
+
+<div class="progresso-container">
+<div class="barra">
+<div class="barra-interna" id="barra"></div>
+</div>
+<div class="status" id="status">Status: Planejamento</div>
+</div>`;
 
 document.getElementById("detalhes").innerHTML = html;
 }
 
-function riscar(id){
-let elemento = document.getElementById(id);
+function atualizarProgresso(checkbox,idElemento){
+
+let elemento = document.getElementById(idElemento);
 elemento.classList.toggle("riscado");
+
+if(checkbox.checked){
+itensConcluidos++;
+}else{
+itensConcluidos--;
 }
+
+let porcentagem = (itensConcluidos / totalItens) * 100;
+document.getElementById("barra").style.width = porcentagem + "%";
+
+let statusTexto = "Planejamento";
+
+if(porcentagem > 30 && porcentagem <= 70){
+statusTexto = "Em preparação";
+}
+else if(porcentagem > 70 && porcentagem < 100){
+statusTexto = "Quase pronto";
+}
+else if(porcentagem === 100){
+statusTexto = "Evento pronto";
+}
+
+document.getElementById("status").innerText = "Status: " + statusTexto;
+}
+
+const clientes = {
+c1:{tipo:"Festa de Aniversário",data:"10/04/2026",itens:[
+["Bolo de aniversário",152.75],["Bife ou Carne",123.50],["Bebidas",85.30],
+["Decoração básica",182.99],["Lembrancinhas",61.75],["Fotógrafo",399.99],
+["Mesas e cadeiras",201.50],["Doces e sobremesas",92.25],["SaborTop",1497.90]
+]},
+c2:{tipo:"Baladinha",data:"22/04/2026",itens:[
+["Drinks variados",179.99],["Luzes e decoração moderna",249.50],
+["DJ ou playlist animada",499.75],["Espaço para dança",201.20],
+["Bebidas",98.50],["FoodPlay",1935.55]
+]},
+c3:{tipo:"Confraternização",data:"05/05/2026",itens:[
+["Pizzas variadas",102.40],["Drinks",148.60],
+["Música ambiente",99.90],["Mesas e cadeiras",201.50],
+["MixFesta",1689.75],["Doces e sobremesas",92.25]
+]},
+c4:{tipo:"Comemoração Especial",data:"18/05/2026",itens:[
+["Doces e sobremesas",92.25],["Saladas e pratos leves",121.75],
+["Flores na decoração",79.50],["Fotógrafo",399.99],
+["DoceArte",1799.40]
+]},
+c5:{tipo:"Festas em Datas Especiais",data:"02/06/2026",itens:[
+["Tema da data",151.50],["Doces e bolo temático",198.30],
+["Decoração temática",298.40],["Brindes ou lembrancinhas",99.95],
+["NaturalMix",1588.35]
+]},
+c6:{tipo:"Reunião entre Amigos",data:"15/06/2026",itens:[
+["Lanches",91.20],["Bebidas",98.50],
+["Jogos e entretenimento",82.75],["Playlist personalizada",49.90],
+["FoodPlay",1935.55]
+]},
+c7:{tipo:"Baladinha",data:"29/06/2026",itens:[
+["Drinks variados",179.99],["DJ ou playlist animada",499.75],
+["Espaço para dança",201.20],["Luzes e decoração moderna",249.50],
+["MixFesta",1689.75]
+]},
+c8:{tipo:"Festa de Aniversário",data:"10/07/2026",itens:[
+["Bolo de aniversário",152.75],["Bebidas",85.30],
+["Decoração básica",182.99],["Fotógrafo",399.99],
+["DoceArte",1799.40]
+]},
+c9:{tipo:"Confraternização",data:"21/07/2026",itens:[
+["Pizzas variadas",102.40],["Drinks",148.60],
+["Mesas e cadeiras",201.50],["SaborTop",1497.90],
+["Doces e sobremesas",92.25]
+]},
+c10:{tipo:"Comemoração Especial",data:"03/08/2026",itens:[
+["Doces e sobremesas",92.25],["Saladas e pratos leves",121.75],
+["Flores na decoração",79.50],["Fotógrafo",399.99],
+["NaturalMix",1588.35]
+]},
+c11:{tipo:"Reunião entre Amigos",data:"17/08/2026",itens:[
+["Lanches",91.20],["Bebidas",98.50],
+["Jogos e entretenimento",82.75],["FoodPlay",1935.55]
+]},
+c12:{tipo:"Baladinha",data:"30/08/2026",itens:[
+["Drinks variados",179.99],["DJ ou playlist animada",499.75],
+["Luzes e decoração moderna",249.50],["MixFesta",1689.75]
+]},
+c13:{tipo:"Festa de Aniversário",data:"12/09/2026",itens:[
+["Bolo de aniversário",152.75],["Bife ou Carne",123.50],
+["Decoração básica",182.99],["Lembrancinhas",61.75],
+["DoceArte",1799.40]
+]},
+c14:{tipo:"Festas em Datas Especiais",data:"01/10/2026",itens:[
+["Tema da data",151.50],["Decoração temática",298.40],
+["Doces e bolo temático",198.30],["NaturalMix",1588.35]
+]},
+c15:{tipo:"Comemoração Especial",data:"20/10/2026",itens:[
+["Doces e sobremesas",92.25],["Saladas e pratos leves",121.75],
+["Fotógrafo",399.99],["SaborTop",1497.90],
+["MixFesta",1689.75]
+]}
+};
 
 </script>
 
